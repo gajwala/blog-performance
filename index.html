@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Frontend Performance & Optimization: The Complete Guide — Balachandraiah Gajwala</title>
+<meta name="description" content="A deep dive into frontend performance optimization — network, rendering, media, page load, JavaScript, virtualization, infinite scroll, cookies, and monitoring."/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#050810;--bg2:#080d1a;--card:#0d1425;--accent:#6c63ff;--accent2:#00d4ff;--accent3:#ff6b9d;--gold:#ffd700;--green:#00ff88;--text:#e8eaf6;--muted:#8892b0;--border:rgba(108,99,255,.18)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+
+/* PROGRESS */
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--green));z-index:300;transition:width .1s;width:0}
+
+/* NAV */
+nav{position:fixed;top:3px;left:0;right:0;z-index:200;padding:14px 60px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(5,8,16,.92);border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-tag{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--green);letter-spacing:1px;padding:5px 12px;background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.2);border-radius:6px}
+.nav-back{color:var(--muted);text-decoration:none;font-size:.8rem;font-weight:500;transition:.2s;padding:7px 14px;border:1px solid var(--border);border-radius:8px}
+.nav-back:hover{color:var(--text);border-color:var(--accent)}
+
+/* TOC SIDEBAR */
+.layout{display:grid;grid-template-columns:1fr 260px;gap:0;max-width:1200px;margin:0 auto;padding:0 40px}
+.toc{position:sticky;top:90px;height:fit-content;padding:28px 0 28px 28px;align-self:start}
+.toc-title{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.toc-list{list-style:none}
+.toc-list li{margin-bottom:2px}
+.toc-list a{font-size:.78rem;color:var(--muted);text-decoration:none;padding:5px 10px;display:block;border-radius:6px;transition:.2s;border-left:2px solid transparent;line-height:1.4}
+.toc-list a:hover{color:var(--accent2);background:rgba(108,99,255,.06);border-left-color:var(--accent2)}
+.toc-list a.active{color:var(--accent);background:rgba(108,99,255,.08);border-left-color:var(--accent)}
+
+/* HERO */
+.hero{padding:100px 60px 50px;position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 40% 50%,rgba(0,255,136,.07),transparent 60%),radial-gradient(ellipse 50% 50% at 90% 20%,rgba(108,99,255,.1),transparent 60%)}
+.hero-inner{position:relative;z-index:1;max-width:860px;margin:0 auto}
+.cat-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.cat-badge{padding:5px 14px;border-radius:20px;font-size:.72rem;font-weight:600;font-family:'JetBrains Mono',monospace;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.25);color:var(--green)}
+.meta-dot{color:var(--border)}
+.meta-txt{font-size:.75rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-2px;line-height:1.06;margin-bottom:18px}
+.hero-desc{font-size:1rem;color:var(--muted);line-height:1.9;margin-bottom:26px;max-width:720px}
+.author-card{display:inline-flex;align-items:center;gap:14px;padding:14px 20px;background:rgba(0,255,136,.04);border:1px solid var(--border);border-radius:12px}
+.author-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;flex-shrink:0}
+.author-name{font-weight:600;font-size:.88rem}
+.author-role{font-size:.72rem;color:var(--muted)}
+
+/* CHAPTER NAV */
+.chapters{display:flex;gap:8px;flex-wrap:wrap;padding:24px 60px;border-bottom:1px solid var(--border);background:rgba(5,8,16,.6);backdrop-filter:blur(10px)}
+.ch-btn{padding:6px 14px;border-radius:6px;font-size:.72rem;font-family:'JetBrains Mono',monospace;font-weight:500;cursor:pointer;transition:.2s;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);text-decoration:none;white-space:nowrap}
+.ch-btn:hover{background:rgba(108,99,255,.1);border-color:rgba(108,99,255,.3);color:var(--text)}
+
+/* ARTICLE */
+.article-main{padding:52px 0 80px;min-width:0}
+.section-anchor{display:block;position:relative;top:-80px;visibility:hidden}
+
+h2{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;letter-spacing:-.8px;margin:56px 0 16px;color:var(--text);padding-bottom:12px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:12px}
+h2 .sec-icon{font-size:1.4rem}
+h2 .sec-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);background:rgba(108,99,255,.1);padding:3px 8px;border-radius:4px;font-weight:400}
+h3{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin:28px 0 10px;color:var(--accent2)}
+h4{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin:20px 0 8px;color:var(--gold)}
+p{color:var(--muted);line-height:1.95;margin-bottom:16px;font-size:.94rem}
+strong{color:var(--text);font-weight:600}
+code{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.15);padding:2px 7px;border-radius:4px;color:var(--accent2)}
+
+ul,ol{padding-left:0;margin-bottom:18px;list-style:none}
+ul li,ol li{color:var(--muted);font-size:.92rem;line-height:1.85;padding:6px 0 6px 22px;position:relative;border-bottom:1px solid rgba(255,255,255,.025)}
+ul li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:.7rem;top:9px}
+ol{counter-reset:oc}
+ol li{counter-increment:oc}
+ol li::before{content:counter(oc)'.';position:absolute;left:0;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;top:8px}
+
+/* CALLOUTS */
+.callout{padding:16px 20px;border-radius:12px;margin:20px 0;font-size:.88rem;line-height:1.85;color:var(--text);display:flex;gap:12px;align-items:flex-start}
+.callout-icon{font-size:1.1rem;flex-shrink:0;margin-top:2px}
+.callout.info{border-left:3px solid var(--accent2);background:rgba(0,212,255,.06)}
+.callout.success{border-left:3px solid var(--green);background:rgba(0,255,136,.05)}
+.callout.warning{border-left:3px solid var(--gold);background:rgba(255,215,0,.05)}
+.callout.danger{border-left:3px solid var(--accent3);background:rgba(255,107,157,.05)}
+.callout.tip{border-left:3px solid var(--accent);background:rgba(108,99,255,.07)}
+
+/* CODE */
+pre{background:#060b16;border:1px solid rgba(108,99,255,.2);border-radius:12px;padding:22px;margin:18px 0;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.77rem;line-height:1.9;position:relative}
+pre .pre-label{position:absolute;top:10px;right:14px;font-size:.65rem;color:var(--muted);letter-spacing:1px}
+.kw{color:#c678dd}.fn{color:#61afef}.str{color:#98c379}.cm{color:#5c6773;font-style:italic}.num{color:#d19a66}.tag{color:#e06c75}.prop{color:#e5c07b}.op{color:#56b6c2}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 28px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;transition:.3s}
+.mc:hover{border-color:rgba(108,99,255,.35);transform:translateY(-2px)}
+.mc-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mc-label{font-size:.7rem;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* COMPARISON TABLE */
+.compare-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.85rem}
+.compare-table th{background:rgba(108,99,255,.12);color:var(--text);font-family:'Syne',sans-serif;font-weight:700;padding:12px 16px;text-align:left;border-bottom:2px solid var(--border)}
+.compare-table td{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--muted);vertical-align:top}
+.compare-table tr:hover td{background:rgba(108,99,255,.04)}
+.compare-table .good{color:var(--green);font-weight:600}
+.compare-table .bad{color:var(--accent3);font-weight:600}
+.compare-table .ok{color:var(--gold);font-weight:600}
+
+/* TECHNIQUE CARDS */
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.tech-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:.3s;position:relative;overflow:hidden}
+.tech-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tc-color,linear-gradient(90deg,var(--accent),var(--accent2)))}
+.tech-card:hover{border-color:rgba(108,99,255,.35);transform:translateY(-3px)}
+.tc-icon{font-size:1.5rem;margin-bottom:8px}
+.tc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:6px;color:var(--text)}
+.tc-desc{font-size:.8rem;color:var(--muted);line-height:1.7}
+.tc-tag{display:inline-block;margin-top:8px;font-size:.65rem;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:4px;background:rgba(108,99,255,.1);color:var(--accent);border:1px solid rgba(108,99,255,.2)}
+
+/* FLOW DIAGRAM */
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:16px 0;padding:18px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.flow-step{padding:8px 14px;border-radius:8px;font-size:.75rem;font-family:'JetBrains Mono',monospace;font-weight:500;white-space:nowrap}
+.flow-arrow{color:var(--muted);font-size:.9rem;flex-shrink:0}
+.fs-blue{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent2)}
+.fs-purple{background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);color:var(--accent)}
+.fs-green{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);color:var(--green)}
+.fs-gold{background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.2);color:var(--gold)}
+.fs-pink{background:rgba(255,107,157,.08);border:1px solid rgba(255,107,157,.2);color:var(--accent3)}
+
+/* DIVIDER */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:44px 0}
+
+/* TAGS */
+.tags-row{display:flex;gap:8px;flex-wrap:wrap;margin:32px 0 0}
+.art-tag{padding:5px 14px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.18);border-radius:6px;font-size:.72rem;font-family:'JetBrains Mono',monospace;color:var(--green)}
+
+/* RELATED */
+.related{background:var(--bg2);border-top:1px solid var(--border);padding:50px 60px}
+.related-inner{max-width:860px;margin:0 auto}
+.related-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:20px}
+.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rel-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:.3s;text-decoration:none;display:flex;gap:12px;align-items:center;color:inherit}
+.rel-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.rel-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2)}
+.rel-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;margin-bottom:3px;line-height:1.3}
+.rel-card-meta{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:26px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.footer-copy{font-size:.75rem;color:var(--muted)}
+.footer-link{color:var(--green);text-decoration:none;font-size:.8rem;font-weight:500}
+.footer-link:hover{text-decoration:underline}
+
+@media(max-width:1024px){.layout{grid-template-columns:1fr;padding:0 24px}.toc{display:none}}
+@media(max-width:768px){nav{padding:14px 20px}.hero,.chapters,.related,footer{padding-left:20px;padding-right:20px}.metrics{grid-template-columns:1fr 1fr}.tech-grid{grid-template-columns:1fr}.related-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<nav>
+  <a href="https://bgajwala.in" class="logo">Bala.Dev</a>
+  <div class="nav-right">
+    <span class="nav-tag">// Performance & Optimization</span>
+    <a href="https://bgajwala.in" class="nav-back">← Portfolio</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="cat-row">
+      <span class="cat-badge">Performance & Optimization</span>
+      <span class="meta-dot">·</span><span class="meta-txt">Apr 2026</span>
+      <span class="meta-dot">·</span><span class="meta-txt">45 min read</span>
+      <span class="meta-dot">·</span><span class="meta-txt">9 chapters</span>
+    </div>
+    <h1>Frontend Performance<br>& Optimization:<br>The Complete Guide</h1>
+    <p class="hero-desc">A comprehensive deep-dive into every dimension of frontend performance — from network optimization and rendering pipelines to virtualization, infinite scroll, cookies, and real-world monitoring. Techniques I've applied at Intuit, Cisco, and PayPal serving 100M+ users.</p>
+    <div class="author-card">
+      <div class="author-av">BG</div>
+      <div>
+        <div class="author-name">Balachandraiah Gajwala</div>
+        <div class="author-role">Senior Software Engineer (SDE3) · Intuit, Bengaluru</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAPTER QUICK NAV -->
+<div class="chapters">
+  <a href="#network" class="ch-btn">01 · Network</a>
+  <a href="#rendering" class="ch-btn">02 · Rendering</a>
+  <a href="#media" class="ch-btn">03 · Media</a>
+  <a href="#pageload" class="ch-btn">04 · Page Load</a>
+  <a href="#javascript" class="ch-btn">05 · JavaScript</a>
+  <a href="#virtualization" class="ch-btn">06 · Virtualization</a>
+  <a href="#listrendering" class="ch-btn">07 · List Rendering</a>
+  <a href="#cookies" class="ch-btn">08 · Cookies & Sessions</a>
+  <a href="#monitoring" class="ch-btn">09 · Monitoring</a>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div style="max-width:1200px;margin:0 auto;padding:0 40px">
+<div class="layout">
+
+<!-- ARTICLE BODY -->
+<div class="article-main">
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 1 — NETWORK -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="network" class="section-anchor"></span>
+<h2><span class="sec-icon">🌐</span> Optimizing Network Performance for Frontend Systems <span class="sec-num">01</span></h2>
+
+<p>Network performance is the foundation of every fast frontend. No matter how optimized your JavaScript is, a slow network will ruin the user experience. At Intuit, our Storefront Data Service (RASS) was sending <strong>500MB payloads</strong> — we cut it to 50MB through systematic network optimization. Here's exactly how.</p>
+
+<div class="metrics">
+  <div class="mc"><div class="mc-num">90%</div><div class="mc-label">Payload reduction at Intuit (500MB → 50MB)</div></div>
+  <div class="mc"><div class="mc-num">3×</div><div class="mc-label">Faster TTI after HTTP/2 + compression</div></div>
+  <div class="mc"><div class="mc-num">&lt;200ms</div><div class="mc-label">Target API response for critical path</div></div>
+</div>
+
+<h3>HTTP/2 & HTTP/3 — Multiplexing Matters</h3>
+<p>HTTP/1.1 allows only <strong>one request per TCP connection</strong> at a time. HTTP/2 introduced multiplexing — multiple requests over a single connection simultaneously. HTTP/3 goes further, using QUIC protocol to eliminate head-of-line blocking entirely.</p>
+
+<div class="flow">
+  <span class="flow-step fs-pink">HTTP/1.1<br><small>6 parallel connections max</small></span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-blue">HTTP/2<br><small>Multiplexed streams</small></span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-green">HTTP/3 / QUIC<br><small>No head-of-line blocking</small></span>
+</div>
+
+<h3>Compression: Gzip vs Brotli</h3>
+<p>Always compress your text assets — HTML, CSS, JS, JSON. Brotli achieves <strong>15–25% better compression</strong> than Gzip on average, especially for repetitive text like JavaScript bundles.</p>
+<pre><code><span class="cm"># nginx.conf — Enable Brotli + Gzip fallback</span>
+brotli on;
+brotli_comp_level <span class="num">6</span>;
+brotli_types text/html text/css application/javascript application/json;
+
+gzip on;
+gzip_comp_level <span class="num">6</span>;
+gzip_types text/html text/css application/javascript application/json;
+<span class="cm"># Always prefer Brotli — 20% smaller than Gzip on JS bundles</span></code></pre>
+
+<h3>Resource Hints: Preconnect, Prefetch, Preload</h3>
+<p>Browser resource hints let you guide the browser to fetch critical resources early — before they're discovered in the HTML parsing phase.</p>
+<pre><code><span class="cm">&lt;!-- Preconnect: Establish early TCP/TLS connection to CDN --&gt;</span>
+&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"preconnect"</span> <span class="prop">href</span>=<span class="str">"https://cdn.bgajwala.in"</span>/&gt;
+
+<span class="cm">&lt;!-- Preload: Fetch critical font ASAP (blocks render if missing) --&gt;</span>
+&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"preload"</span> <span class="prop">href</span>=<span class="str">"/fonts/SpaceGrotesk.woff2"</span>
+      <span class="prop">as</span>=<span class="str">"font"</span> <span class="prop">crossorigin</span>/&gt;
+
+<span class="cm">&lt;!-- Prefetch: Fetch next-page JS in browser idle time --&gt;</span>
+&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"prefetch"</span> <span class="prop">href</span>=<span class="str">"/chunks/dashboard.js"</span>/&gt;
+
+<span class="cm">&lt;!-- DNS-prefetch: Resolve DNS for third-party domains early --&gt;</span>
+&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"dns-prefetch"</span> <span class="prop">href</span>=<span class="str">"https://analytics.google.com"</span>/&gt;</code></pre>
+
+<h3>CDN Strategy & Cache Headers</h3>
+<p>A CDN serves assets from the edge node closest to the user. Pair this with aggressive cache headers for immutable assets (hashed filenames) and short TTLs for dynamic content.</p>
+<pre><code><span class="cm"># Cache-Control strategy for different asset types</span>
+
+<span class="cm"># Immutable JS/CSS bundles (hashed filenames) — cache forever</span>
+Cache-Control: public, max-age=<span class="num">31536000</span>, immutable
+<span class="cm"># e.g. main.a3f9c2b.js</span>
+
+<span class="cm"># HTML — always revalidate</span>
+Cache-Control: no-cache, must-revalidate
+
+<span class="cm"># API responses — short cache with stale-while-revalidate</span>
+Cache-Control: public, max-age=<span class="num">60</span>, stale-while-revalidate=<span class="num">300</span></code></pre>
+
+<div class="callout success">
+  <span class="callout-icon">✅</span>
+  <div><strong>Key takeaway:</strong> Hash all your static asset filenames (webpack does this by default). This lets you set <code>max-age=31536000</code> (1 year) safely — the hash changes when content changes, busting the cache automatically.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 2 — RENDERING -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="rendering" class="section-anchor"></span>
+<h2><span class="sec-icon">🎨</span> Optimizing Rendering for Performance <span class="sec-num">02</span></h2>
+
+<p>The browser rendering pipeline is a sequence of steps that turn your HTML/CSS/JS into pixels on screen. Understanding where it can stall is key to eliminating jank and achieving a consistent 60fps experience.</p>
+
+<h3>The Critical Rendering Path</h3>
+<div class="flow">
+  <span class="flow-step fs-blue">HTML → DOM</span>
+  <span class="flow-arrow">+</span>
+  <span class="flow-step fs-purple">CSS → CSSOM</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-green">Render Tree</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-gold">Layout</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-pink">Paint</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-blue">Composite</span>
+</div>
+
+<h3>Avoid Layout Thrashing</h3>
+<p>Layout thrashing happens when JavaScript reads and writes to the DOM in alternating cycles, forcing the browser to recalculate layout multiple times per frame. This is one of the most common causes of jank.</p>
+<pre><code><span class="cm">// ❌ BAD — Read/write interleaved = layout thrashing</span>
+elements.<span class="fn">forEach</span>(el => {
+  <span class="kw">const</span> height = el.<span class="prop">offsetHeight</span>;   <span class="cm">// READ — forces layout</span>
+  el.style.height = height + <span class="num">10</span> + <span class="str">'px'</span>; <span class="cm">// WRITE — invalidates layout</span>
+});
+
+<span class="cm">// ✅ GOOD — Batch reads, then batch writes</span>
+<span class="kw">const</span> heights = elements.<span class="fn">map</span>(el => el.<span class="prop">offsetHeight</span>); <span class="cm">// All READs first</span>
+elements.<span class="fn">forEach</span>((el, i) => {
+  el.style.height = heights[i] + <span class="num">10</span> + <span class="str">'px'</span>;            <span class="cm">// All WRITEs after</span>
+});</code></pre>
+
+<h3>CSS Containment & will-change</h3>
+<p>CSS <code>contain</code> tells the browser that an element's subtree is independent — limiting the scope of style recalculations. <code>will-change</code> promotes an element to its own compositor layer, enabling GPU-accelerated animations.</p>
+<pre><code><span class="cm">/* CSS Containment — isolate expensive component subtrees */</span>
+.widget-card {
+  contain: layout style paint; <span class="cm">/* Browser won't recalc outside this */</span>
+}
+
+<span class="cm">/* will-change — GPU layer for animated elements */</span>
+.animated-sidebar {
+  will-change: transform;       <span class="cm">/* Promotes to own layer */</span>
+  transform: translateZ(<span class="num">0</span>);    <span class="cm">/* Trigger layer on Safari too */</span>
+}
+
+<span class="cm">/* ⚠️ Use sparingly — too many layers = memory pressure */</span>
+<span class="cm">/* Only add will-change just before animation, remove after */</span></code></pre>
+
+<h3>React Rendering Optimizations</h3>
+<pre><code><span class="cm">// React 19 Compiler handles useMemo/useCallback automatically</span>
+<span class="cm">// But for React 18 and below:</span>
+
+<span class="cm">// 1. React.memo — skip re-render if props unchanged</span>
+<span class="kw">const</span> InvoiceRow = React.<span class="fn">memo</span>(({ invoice }) => (
+  &lt;<span class="tag">tr</span>&gt;&lt;<span class="tag">td</span>&gt;{invoice.id}&lt;/<span class="tag">td</span>&gt;&lt;<span class="tag">td</span>&gt;{invoice.amount}&lt;/<span class="tag">td</span>&gt;&lt;/<span class="tag">tr</span>&gt;
+));
+
+<span class="cm">// 2. useDeferredValue — defer expensive renders</span>
+<span class="kw">function</span> <span class="fn">SearchResults</span>({ query }) {
+  <span class="kw">const</span> deferred = <span class="fn">useDeferredValue</span>(query); <span class="cm">// non-urgent</span>
+  <span class="kw">return</span> &lt;<span class="tag">ExpensiveList</span> filter={deferred} /&gt;;
+}
+
+<span class="cm">// 3. useTransition — mark state updates as non-urgent</span>
+<span class="kw">const</span> [isPending, startTransition] = <span class="fn">useTransition</span>();
+<span class="fn">startTransition</span>(() => <span class="fn">setFilter</span>(value)); <span class="cm">// Won't block input</span></code></pre>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div><strong>Rule of thumb:</strong> Only animate <code>transform</code> and <code>opacity</code>. These are the only CSS properties that can be animated on the compositor thread without triggering layout or paint — giving you true 60fps animations.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 3 — MEDIA -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="media" class="section-anchor"></span>
+<h2><span class="sec-icon">🖼</span> Optimizing Media Rendering for Faster Frontends <span class="sec-num">03</span></h2>
+
+<p>Images and videos are typically the <strong>largest assets</strong> on any webpage. At PayPal, poorly optimized images were responsible for 60% of our page weight. Here's a systematic approach to media optimization.</p>
+
+<h3>Image Format Decision Tree</h3>
+<table class="compare-table">
+  <tr><th>Format</th><th>Best For</th><th>Compression</th><th>Browser Support</th></tr>
+  <tr><td><strong>WebP</strong></td><td>Photos, complex images</td><td class="good">30% smaller than JPEG</td><td class="good">95%+</td></tr>
+  <tr><td><strong>AVIF</strong></td><td>Photos, highest quality</td><td class="good">50% smaller than JPEG</td><td class="ok">85%+</td></tr>
+  <tr><td><strong>SVG</strong></td><td>Icons, logos, illustrations</td><td class="good">Infinitely scalable</td><td class="good">100%</td></tr>
+  <tr><td><strong>PNG</strong></td><td>Screenshots, transparency</td><td class="bad">Largest file size</td><td class="good">100%</td></tr>
+  <tr><td><strong>JPEG</strong></td><td>Photos (legacy fallback)</td><td class="ok">Standard</td><td class="good">100%</td></tr>
+</table>
+
+<h3>Responsive Images with srcset</h3>
+<pre><code><span class="cm">&lt;!-- Serve correctly sized image for every screen --&gt;</span>
+&lt;<span class="tag">picture</span>&gt;
+  <span class="cm">&lt;!-- AVIF for modern browsers --&gt;</span>
+  &lt;<span class="tag">source</span>
+    <span class="prop">type</span>=<span class="str">"image/avif"</span>
+    <span class="prop">srcset</span>=<span class="str">"hero-400.avif 400w, hero-800.avif 800w, hero-1200.avif 1200w"</span>
+    <span class="prop">sizes</span>=<span class="str">"(max-width: 768px) 100vw, 50vw"</span>/&gt;
+  <span class="cm">&lt;!-- WebP fallback --&gt;</span>
+  &lt;<span class="tag">source</span>
+    <span class="prop">type</span>=<span class="str">"image/webp"</span>
+    <span class="prop">srcset</span>=<span class="str">"hero-400.webp 400w, hero-800.webp 800w, hero-1200.webp 1200w"</span>
+    <span class="prop">sizes</span>=<span class="str">"(max-width: 768px) 100vw, 50vw"</span>/&gt;
+  <span class="cm">&lt;!-- JPEG ultimate fallback --&gt;</span>
+  &lt;<span class="tag">img</span> <span class="prop">src</span>=<span class="str">"hero-800.jpg"</span> <span class="prop">alt</span>=<span class="str">"Hero"</span>
+       <span class="prop">loading</span>=<span class="str">"lazy"</span> <span class="prop">decoding</span>=<span class="str">"async"</span>
+       <span class="prop">width</span>=<span class="str">"800"</span> <span class="prop">height</span>=<span class="str">"450"</span>/&gt; <span class="cm">&lt;!-- Always set dimensions! --&gt;</span>
+&lt;/<span class="tag">picture</span>&gt;</code></pre>
+
+<h3>Lazy Loading & Intersection Observer</h3>
+<pre><code><span class="cm">// Custom lazy loader with IntersectionObserver</span>
+<span class="kw">const</span> observer = <span class="kw">new</span> <span class="fn">IntersectionObserver</span>(
+  (entries) => {
+    entries.<span class="fn">forEach</span>(entry => {
+      <span class="kw">if</span> (entry.isIntersecting) {
+        <span class="kw">const</span> img = entry.target <span class="kw">as</span> HTMLImageElement;
+        img.src = img.dataset.src!;       <span class="cm">// Swap in real src</span>
+        img.classList.<span class="fn">add</span>(<span class="str">'loaded'</span>);
+        observer.<span class="fn">unobserve</span>(img);         <span class="cm">// Stop watching</span>
+      }
+    });
+  },
+  { rootMargin: <span class="str">'200px'</span> }  <span class="cm">// Start loading 200px before viewport</span>
+);
+
+document.<span class="fn">querySelectorAll</span>(<span class="str">'img[data-src]'</span>)
+         .<span class="fn">forEach</span>(img => observer.<span class="fn">observe</span>(img));</code></pre>
+
+<div class="callout warning">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Never lazy-load LCP images!</strong> The Largest Contentful Paint image (usually your hero image) should have <code>loading="eager"</code> and <code>fetchpriority="high"</code>. Lazy loading it will destroy your LCP score.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 4 — PAGE LOAD -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="pageload" class="section-anchor"></span>
+<h2><span class="sec-icon">⚡</span> Strategies to Improve Page Load Time <span class="sec-num">04</span></h2>
+
+<p>Page load time directly affects revenue. Amazon found that every <strong>100ms of latency costs 1% in sales</strong>. Google uses Core Web Vitals as a ranking signal. Here are the strategies that matter most.</p>
+
+<h3>Core Web Vitals Targets</h3>
+<div class="metrics">
+  <div class="mc"><div class="mc-num">&lt;2.5s</div><div class="mc-label">LCP (Largest Contentful Paint) — Good</div></div>
+  <div class="mc"><div class="mc-num">&lt;100ms</div><div class="mc-label">INP (Interaction to Next Paint) — Good</div></div>
+  <div class="mc"><div class="mc-num">&lt;0.1</div><div class="mc-label">CLS (Cumulative Layout Shift) — Good</div></div>
+</div>
+
+<h3>Code Splitting & Dynamic Imports</h3>
+<pre><code><span class="cm">// ❌ BAD — Entire app in one bundle</span>
+<span class="kw">import</span> Dashboard <span class="kw">from</span> <span class="str">'./Dashboard'</span>;
+<span class="kw">import</span> Reports   <span class="kw">from</span> <span class="str">'./Reports'</span>;
+<span class="kw">import</span> Settings  <span class="kw">from</span> <span class="str">'./Settings'</span>;
+
+<span class="cm">// ✅ GOOD — Route-based code splitting</span>
+<span class="kw">const</span> Dashboard = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./Dashboard'</span>));
+<span class="kw">const</span> Reports   = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./Reports'</span>));
+<span class="kw">const</span> Settings  = <span class="fn">lazy</span>(() => <span class="kw">import</span>(<span class="str">'./Settings'</span>));
+
+<span class="cm">// Wrap in Suspense with skeleton fallback</span>
+&lt;<span class="tag">Suspense</span> fallback={&lt;<span class="tag">DashboardSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tag">Dashboard</span> /&gt;
+&lt;/<span class="tag">Suspense</span>&gt;</code></pre>
+
+<h3>Critical CSS Inlining</h3>
+<p>Inline the CSS needed to render above-the-fold content directly in <code>&lt;head&gt;</code>. Load the rest asynchronously. This eliminates render-blocking CSS and dramatically improves FCP.</p>
+<pre><code><span class="cm">&lt;!-- Inline critical CSS in &lt;head&gt; --&gt;</span>
+&lt;<span class="tag">style</span>&gt;
+  <span class="cm">/* Only above-fold styles — nav, hero, fonts */</span>
+  body { margin: 0; font-family: 'Space Grotesk', sans-serif; }
+  .nav { position: fixed; top: 0; width: 100%; }
+  .hero { min-height: 100vh; display: flex; }
+&lt;/<span class="tag">style</span>&gt;
+
+<span class="cm">&lt;!-- Load rest of CSS non-blocking --&gt;</span>
+&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"preload"</span> <span class="prop">href</span>=<span class="str">"styles.css"</span> <span class="prop">as</span>=<span class="str">"style"</span>
+      <span class="prop">onload</span>=<span class="str">"this.onload=null;this.rel='stylesheet'"</span>/&gt;
+&lt;<span class="tag">noscript</span>&gt;&lt;<span class="tag">link</span> <span class="prop">rel</span>=<span class="str">"stylesheet"</span> <span class="prop">href</span>=<span class="str">"styles.css"</span>/&gt;&lt;/<span class="tag">noscript</span>&gt;</code></pre>
+
+<h3>Script Loading Strategy</h3>
+<pre><code><span class="cm">&lt;!-- async: load in parallel, execute immediately when ready --&gt;</span>
+<span class="cm">&lt;!-- Use for: analytics, ads, non-critical third parties --&gt;</span>
+&lt;<span class="tag">script</span> <span class="prop">async</span> <span class="prop">src</span>=<span class="str">"analytics.js"</span>&gt;&lt;/<span class="tag">script</span>&gt;
+
+<span class="cm">&lt;!-- defer: load in parallel, execute after HTML parsed --&gt;</span>
+<span class="cm">&lt;!-- Use for: your own app bundles --&gt;</span>
+&lt;<span class="tag">script</span> <span class="prop">defer</span> <span class="prop">src</span>=<span class="str">"app.js"</span>&gt;&lt;/<span class="tag">script</span>&gt;
+
+<span class="cm">&lt;!-- type="module": deferred by default, supports ESM --&gt;</span>
+&lt;<span class="tag">script</span> <span class="prop">type</span>=<span class="str">"module"</span> <span class="prop">src</span>=<span class="str">"main.js"</span>&gt;&lt;/<span class="tag">script</span>&gt;</code></pre>
+
+<div class="callout info">
+  <span class="callout-icon">ℹ️</span>
+  <div><strong>Service Workers for offline + cache:</strong> A well-configured service worker can serve your shell app from cache instantly, reducing perceived load time to near-zero for repeat visits. Use Workbox for production-grade service worker setup.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 5 — JAVASCRIPT -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="javascript" class="section-anchor"></span>
+<h2><span class="sec-icon">⚙️</span> Optimizing JavaScript Performance for Scalable Applications <span class="sec-num">05</span></h2>
+
+<p>JavaScript is the most expensive resource on the web — not just to download, but to <strong>parse, compile, and execute</strong>. A 500KB JS bundle costs far more than a 500KB image because images don't need to be parsed and executed by the CPU.</p>
+
+<h3>Bundle Analysis & Tree Shaking</h3>
+<pre><code><span class="cm">// webpack.config.js — Bundle analysis setup</span>
+<span class="kw">const</span> { BundleAnalyzerPlugin } = require(<span class="str">'webpack-bundle-analyzer'</span>);
+
+module.exports = {
+  mode: <span class="str">'production'</span>,
+  optimization: {
+    usedExports: <span class="kw">true</span>,     <span class="cm">// Tree shaking — remove unused exports</span>
+    sideEffects: <span class="kw">false</span>,    <span class="cm">// Trust package.json sideEffects field</span>
+    splitChunks: {
+      chunks: <span class="str">'all'</span>,       <span class="cm">// Split vendor + app bundles</span>
+      cacheGroups: {
+        vendor: {
+          test: <span class="op">/</span>node_modules<span class="op">/</span>,
+          name: <span class="str">'vendors'</span>,
+          chunks: <span class="str">'all'</span>
+        }
+      }
+    }
+  },
+  plugins: [<span class="kw">new</span> <span class="fn">BundleAnalyzerPlugin</span>()]  <span class="cm">// Visualize bundle</span>
+};</code></pre>
+
+<h3>Web Workers for CPU-Heavy Tasks</h3>
+<p>The main thread is responsible for UI rendering. Running CPU-heavy logic (data processing, encryption, image manipulation) on the main thread causes jank. Move it to a Web Worker.</p>
+<pre><code><span class="cm">// worker.ts — Runs on separate thread</span>
+self.<span class="fn">addEventListener</span>(<span class="str">'message'</span>, ({ data }) => {
+  <span class="cm">// Heavy computation — won't block UI</span>
+  <span class="kw">const</span> result = <span class="fn">processLargeDataset</span>(data.items);
+  self.<span class="fn">postMessage</span>({ result });
+});
+
+<span class="cm">// main.ts — Non-blocking call</span>
+<span class="kw">const</span> worker = <span class="kw">new</span> <span class="fn">Worker</span>(<span class="kw">new</span> <span class="fn">URL</span>(<span class="str">'./worker.ts'</span>, import.meta.url));
+worker.<span class="fn">postMessage</span>({ items: largeArray });
+worker.<span class="prop">onmessage</span> = ({ data }) => <span class="fn">setResult</span>(data.result);</code></pre>
+
+<h3>Debounce & Throttle</h3>
+<pre><code><span class="cm">// Debounce — fire AFTER user stops typing (search input)</span>
+<span class="kw">function</span> <span class="fn">debounce</span>&lt;T <span class="kw">extends</span> (...args: <span class="kw">any</span>[]) => <span class="kw">any</span>&gt;(fn: T, ms: <span class="kw">number</span>) {
+  <span class="kw">let</span> timer: ReturnType&lt;<span class="kw">typeof</span> setTimeout&gt;;
+  <span class="kw">return</span> (...args: Parameters&lt;T&gt;) => {
+    <span class="fn">clearTimeout</span>(timer);
+    timer = <span class="fn">setTimeout</span>(() => <span class="fn">fn</span>(...args), ms);
+  };
+}
+<span class="kw">const</span> debouncedSearch = <span class="fn">debounce</span>(fetchResults, <span class="num">300</span>);
+
+<span class="cm">// Throttle — fire at most once per interval (scroll handler)</span>
+<span class="kw">function</span> <span class="fn">throttle</span>&lt;T <span class="kw">extends</span> (...args: <span class="kw">any</span>[]) => <span class="kw">any</span>&gt;(fn: T, ms: <span class="kw">number</span>) {
+  <span class="kw">let</span> last = <span class="num">0</span>;
+  <span class="kw">return</span> (...args: Parameters&lt;T&gt;) => {
+    <span class="kw">const</span> now = Date.<span class="fn">now</span>();
+    <span class="kw">if</span> (now - last >= ms) { last = now; <span class="fn">fn</span>(...args); }
+  };
+}
+<span class="kw">const</span> throttledScroll = <span class="fn">throttle</span>(updateScrollProgress, <span class="num">16</span>); <span class="cm">// ~60fps</span></code></pre>
+
+<div class="callout danger">
+  <span class="callout-icon">🚨</span>
+  <div><strong>Avoid long tasks (&gt;50ms) on the main thread.</strong> Use <code>scheduler.yield()</code> (Chrome 115+) or <code>setTimeout(0)</code> to break up long tasks and give the browser a chance to handle user input between chunks.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 6 — VIRTUALIZATION -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="virtualization" class="section-anchor"></span>
+<h2><span class="sec-icon">🗂</span> Virtualization for Optimizing Performance <span class="sec-num">06</span></h2>
+
+<p>Rendering 10,000 DOM nodes at once is the fastest way to freeze your UI. <strong>Virtualization</strong> (also called windowing) renders only the items currently visible in the viewport — keeping DOM nodes at a constant, small number regardless of data size.</p>
+
+<h3>How Virtualization Works</h3>
+<div class="flow">
+  <span class="flow-step fs-pink">10,000 items in data</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-gold">Calculate visible range</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-green">Render only ~15 DOM nodes</span>
+  <span class="flow-arrow">→</span>
+  <span class="flow-step fs-blue">Spacer divs simulate full height</span>
+</div>
+
+<h3>Building a Minimal Virtual List</h3>
+<pre><code><span class="kw">import</span> { useState, useRef, useCallback } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">interface</span> <span class="fn">VirtualListProps</span> {
+  items: <span class="kw">any</span>[];
+  itemHeight: <span class="kw">number</span>;
+  containerHeight: <span class="kw">number</span>;
+  renderItem: (item: <span class="kw">any</span>, index: <span class="kw">number</span>) => React.ReactNode;
+}
+
+<span class="kw">function</span> <span class="fn">VirtualList</span>({ items, itemHeight, containerHeight, renderItem }: VirtualListProps) {
+  <span class="kw">const</span> [scrollTop, <span class="fn">setScrollTop</span>] = <span class="fn">useState</span>(<span class="num">0</span>);
+  <span class="kw">const</span> totalHeight = items.length * itemHeight;
+
+  <span class="cm">// Calculate which items are in viewport + overscan buffer</span>
+  <span class="kw">const</span> startIndex = Math.<span class="fn">max</span>(<span class="num">0</span>, Math.<span class="fn">floor</span>(scrollTop / itemHeight) - <span class="num">3</span>);
+  <span class="kw">const</span> endIndex = Math.<span class="fn">min</span>(
+    items.length - <span class="num">1</span>,
+    Math.<span class="fn">ceil</span>((scrollTop + containerHeight) / itemHeight) + <span class="num">3</span>
+  );
+  <span class="kw">const</span> visibleItems = items.<span class="fn">slice</span>(startIndex, endIndex + <span class="num">1</span>);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span>
+      style={{ height: containerHeight, overflowY: <span class="str">'auto'</span>, position: <span class="str">'relative'</span> }}
+      onScroll={e => <span class="fn">setScrollTop</span>((e.target <span class="kw">as</span> HTMLDivElement).scrollTop)}
+    &gt;
+      &lt;<span class="tag">div</span> style={{ height: totalHeight }}&gt; <span class="cm">{/* Full height spacer */}</span>
+        &lt;<span class="tag">div</span> style={{ transform: <span class="str">`translateY(${startIndex * itemHeight}px)`</span> }}&gt;
+          {visibleItems.<span class="fn">map</span>((item, i) => (
+            &lt;<span class="tag">div</span> key={startIndex + i} style={{ height: itemHeight }}&gt;
+              {<span class="fn">renderItem</span>(item, startIndex + i)}
+            &lt;/<span class="tag">div</span>&gt;
+          ))}
+        &lt;/<span class="tag">div</span>&gt;
+      &lt;/<span class="tag">div</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}</code></pre>
+
+<h3>Production Libraries</h3>
+<div class="tech-grid">
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#61afef,#c678dd)">
+    <div class="tc-icon">📋</div>
+    <div class="tc-title">@tanstack/react-virtual</div>
+    <div class="tc-desc">Best-in-class headless virtualization. Supports variable height rows, horizontal lists, and grid layouts. Zero UI opinion.</div>
+    <span class="tc-tag">Recommended</span>
+  </div>
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#98c379,#56b6c2)">
+    <div class="tc-icon">🪟</div>
+    <div class="tc-title">react-window</div>
+    <div class="tc-desc">Lightweight, battle-tested. Best for fixed-height rows. From the creator of react-virtualized, but smaller and faster.</div>
+    <span class="tc-tag">Lightweight</span>
+  </div>
+</div>
+
+<div class="callout success">
+  <span class="callout-icon">✅</span>
+  <div>At Intuit, switching a 5,000-row data grid from full rendering to <code>react-window</code> reduced initial render time from <strong>4.2s → 180ms</strong> and cut memory usage by 87%. Always virtualize lists over 100 items.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 7 — LIST RENDERING -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="listrendering" class="section-anchor"></span>
+<h2><span class="sec-icon">📜</span> Efficient List Rendering: Infinite Scroll vs. Pagination <span class="sec-num">07</span></h2>
+
+<p>Two dominant patterns for rendering large datasets: <strong>Pagination</strong> (load page by page) and <strong>Infinite Scroll</strong> (load more as user scrolls). Both have real trade-offs — the right choice depends on your use case.</p>
+
+<h3>Comparison</h3>
+<table class="compare-table">
+  <tr><th>Criteria</th><th>Pagination</th><th>Infinite Scroll</th></tr>
+  <tr><td>Navigation</td><td class="good">Back button works perfectly</td><td class="bad">Loses scroll position on back</td></tr>
+  <tr><td>Memory usage</td><td class="good">Constant — only one page in DOM</td><td class="bad">Grows with scrolling (unless virtualized)</td></tr>
+  <tr><td>SEO</td><td class="good">All pages crawlable</td><td class="bad">Content below fold may not be indexed</td></tr>
+  <tr><td>User intent</td><td class="good">Goal-oriented browsing (e-commerce)</td><td class="good">Discovery & social feed content</td></tr>
+  <tr><td>Implementation</td><td class="good">Simple</td><td class="ok">Moderate complexity</td></tr>
+  <tr><td>Accessibility</td><td class="good">Keyboard navigation works</td><td class="bad">Requires extra ARIA + focus management</td></tr>
+</table>
+
+<h3>Infinite Scroll with IntersectionObserver</h3>
+<pre><code><span class="kw">function</span> <span class="fn">InfiniteList</span>() {
+  <span class="kw">const</span> [items, <span class="fn">setItems</span>] = <span class="fn">useState</span>(initialItems);
+  <span class="kw">const</span> [page, <span class="fn">setPage</span>] = <span class="fn">useState</span>(<span class="num">1</span>);
+  <span class="kw">const</span> [loading, <span class="fn">setLoading</span>] = <span class="fn">useState</span>(<span class="kw">false</span>);
+  <span class="kw">const</span> [hasMore, <span class="fn">setHasMore</span>] = <span class="fn">useState</span>(<span class="kw">true</span>);
+  <span class="kw">const</span> sentinelRef = <span class="fn">useRef</span>&lt;HTMLDivElement&gt;(<span class="kw">null</span>);
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="kw">const</span> observer = <span class="kw">new</span> <span class="fn">IntersectionObserver</span>(
+      <span class="kw">async</span> ([entry]) => {
+        <span class="kw">if</span> (entry.isIntersecting && !loading && hasMore) {
+          <span class="fn">setLoading</span>(<span class="kw">true</span>);
+          <span class="kw">const</span> newItems = <span class="kw">await</span> <span class="fn">fetchPage</span>(page + <span class="num">1</span>);
+          <span class="kw">if</span> (newItems.length === <span class="num">0</span>) { <span class="fn">setHasMore</span>(<span class="kw">false</span>); <span class="kw">return</span>; }
+          <span class="fn">setItems</span>(prev => [...prev, ...newItems]);
+          <span class="fn">setPage</span>(p => p + <span class="num">1</span>);
+          <span class="fn">setLoading</span>(<span class="kw">false</span>);
+        }
+      },
+      { rootMargin: <span class="str">'400px'</span> }  <span class="cm">// Pre-fetch 400px before end</span>
+    );
+    <span class="kw">if</span> (sentinelRef.current) observer.<span class="fn">observe</span>(sentinelRef.current);
+    <span class="kw">return</span> () => observer.<span class="fn">disconnect</span>();
+  }, [page, loading, hasMore]);
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span>&gt;
+      {items.<span class="fn">map</span>(item => &lt;<span class="tag">ItemRow</span> key={item.id} item={item} /&gt;)}
+      &lt;<span class="tag">div</span> ref={sentinelRef} /&gt;  <span class="cm">{/* Invisible trigger */}</span>
+      {loading && &lt;<span class="tag">Spinner</span> /&gt;}
+      {!hasMore && &lt;<span class="tag">p</span>&gt;All items loaded&lt;/<span class="tag">p</span>&gt;}
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}</code></pre>
+
+<div class="callout tip">
+  <span class="callout-icon">💡</span>
+  <div><strong>Best of both worlds:</strong> Combine infinite scroll with virtualization. Use <code>@tanstack/react-virtual</code> to render only visible rows, and load more data as the user approaches the end. This gives you infinite scroll UX with constant memory usage.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 8 — COOKIES & SESSIONS -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="cookies" class="section-anchor"></span>
+<h2><span class="sec-icon">🍪</span> The Role of Cookies and Sessions in State Management <span class="sec-num">08</span></h2>
+
+<p>Cookies and sessions are foundational to web state management, auth, and performance. Used correctly, they reduce redundant network calls. Used incorrectly, they're a performance and security liability.</p>
+
+<h3>Storage Comparison</h3>
+<table class="compare-table">
+  <tr><th>Storage</th><th>Capacity</th><th>Sent with requests?</th><th>Expiry</th><th>Access</th></tr>
+  <tr><td><strong>Cookie</strong></td><td>4KB</td><td class="bad">Yes — every request</td><td>Configurable</td><td>JS + Server</td></tr>
+  <tr><td><strong>sessionStorage</strong></td><td>5MB</td><td class="good">No</td><td>Tab close</td><td>JS only</td></tr>
+  <tr><td><strong>localStorage</strong></td><td>10MB</td><td class="good">No</td><td>Never (manual)</td><td>JS only</td></tr>
+  <tr><td><strong>IndexedDB</strong></td><td>50MB+</td><td class="good">No</td><td>Never (manual)</td><td>JS only (async)</td></tr>
+</table>
+
+<h3>Secure Cookie Flags</h3>
+<pre><code><span class="cm">// Setting a secure auth cookie (server-side — Node.js/Express)</span>
+res.<span class="fn">cookie</span>(<span class="str">'auth_token'</span>, token, {
+  httpOnly:  <span class="kw">true</span>,      <span class="cm">// ✅ JS cannot access — XSS protection</span>
+  secure:    <span class="kw">true</span>,      <span class="cm">// ✅ HTTPS only</span>
+  sameSite:  <span class="str">'strict'</span>, <span class="cm">// ✅ CSRF protection</span>
+  maxAge:    <span class="num">3600000</span>,   <span class="cm">// 1 hour in ms</span>
+  path:      <span class="str">'/'</span>,
+});
+
+<span class="cm">// Performance cookie — store UI preferences client-side</span>
+<span class="cm">// These are non-sensitive so JS access is fine</span>
+document.cookie = <span class="str">`theme=dark; max-age=31536000; SameSite=Lax`</span>;</code></pre>
+
+<h3>Performance Impact of Cookies</h3>
+<p>Every cookie set on your root domain is <strong>sent with every single HTTP request</strong> — including images, fonts, and API calls. A bloated cookie jar can add kilobytes of unnecessary overhead to every request.</p>
+<pre><code><span class="cm">// ✅ Serve static assets from a cookieless domain</span>
+<span class="cm">// Instead of: https://bgajwala.in/images/hero.webp</span>
+<span class="cm">// Use:        https://static.bgajwala.in/images/hero.webp</span>
+<span class="cm">// No cookies set on static.* subdomain = zero cookie overhead on assets</span>
+
+<span class="cm">// Session management — JWT vs Server Sessions</span>
+<span class="kw">const</span> sessionStrategy = {
+  jwt: {
+    pros: [<span class="str">'Stateless'</span>, <span class="str">'No DB lookup per request'</span>, <span class="str">'Scales horizontally'</span>],
+    cons: [<span class="str">'Cannot revoke before expiry'</span>, <span class="str">'Payload size grows'</span>],
+  },
+  serverSession: {
+    pros: [<span class="str">'Instant revocation'</span>, <span class="str">'Small cookie (just session ID)'</span>],
+    cons: [<span class="str">'Requires session store (Redis)'</span>, <span class="str">'DB hit per request'</span>],
+  }
+};</code></pre>
+
+<div class="callout warning">
+  <span class="callout-icon">⚠️</span>
+  <div><strong>Never store sensitive data in localStorage.</strong> It's accessible by any JavaScript on the page — a single XSS vulnerability exposes everything. Use <code>httpOnly</code> cookies for auth tokens instead.</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- CHAPTER 9 — MONITORING -->
+<!-- ═══════════════════════════════════════════ -->
+<span id="monitoring" class="section-anchor"></span>
+<h2><span class="sec-icon">📊</span> Monitoring in Frontend System Design <span class="sec-num">09</span></h2>
+
+<p>You can't optimize what you can't measure. Monitoring is not an afterthought — it's how you find real performance issues in production that never appear in local dev. At Intuit, our monitoring stack caught a 3× regression in LCP before it reached 5% of users.</p>
+
+<h3>Observability Pillars</h3>
+<div class="tech-grid">
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#61afef,#56b6c2)">
+    <div class="tc-icon">📈</div>
+    <div class="tc-title">Real User Monitoring (RUM)</div>
+    <div class="tc-desc">Captures performance data from actual users in production. Measures Core Web Vitals, JS errors, network timing on real devices and connections worldwide.</div>
+    <span class="tc-tag">Tools: DataDog, New Relic, Sentry</span>
+  </div>
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#c678dd,#e06c75)">
+    <div class="tc-icon">🔬</div>
+    <div class="tc-title">Synthetic Monitoring</div>
+    <div class="tc-desc">Scripted tests that run on a schedule from multiple global locations. Catches regressions before real users hit them. Consistent, reproducible.</div>
+    <span class="tc-tag">Tools: Lighthouse CI, SpeedCurve</span>
+  </div>
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#98c379,#00ff88)">
+    <div class="tc-icon">🐛</div>
+    <div class="tc-title">Error Tracking</div>
+    <div class="tc-desc">Captures JS exceptions, unhandled promise rejections, and network errors with full stack traces, breadcrumbs, and user context in production.</div>
+    <span class="tc-tag">Tools: Sentry, Bugsnag</span>
+  </div>
+  <div class="tech-card" style="--tc-color:linear-gradient(90deg,#d19a66,#ffd700)">
+    <div class="tc-icon">🔦</div>
+    <div class="tc-title">Distributed Tracing</div>
+    <div class="tc-desc">Traces requests end-to-end from browser → API → DB. Essential for diagnosing latency in microservices — shows exactly where time is spent.</div>
+    <span class="tc-tag">Tools: OpenTelemetry, Jaeger</span>
+  </div>
+</div>
+
+<h3>Web Performance API — Custom Metrics</h3>
+<pre><code><span class="cm">// Measure custom performance marks in your app</span>
+<span class="cm">// e.g. time from route change to meaningful paint</span>
+
+<span class="kw">function</span> <span class="fn">measureRouteChange</span>(routeName: <span class="kw">string</span>) {
+  performance.<span class="fn">mark</span>(<span class="str">`route-start:${routeName}`</span>);
+
+  <span class="kw">return</span> () => { <span class="cm">// Call when component is fully rendered</span>
+    performance.<span class="fn">mark</span>(<span class="str">`route-end:${routeName}`</span>);
+    performance.<span class="fn">measure</span>(
+      <span class="str">`route:${routeName}`</span>,
+      <span class="str">`route-start:${routeName}`</span>,
+      <span class="str">`route-end:${routeName}`</span>
+    );
+    <span class="kw">const</span> [entry] = performance.<span class="fn">getEntriesByName</span>(<span class="str">`route:${routeName}`</span>);
+    <span class="fn">reportToAnalytics</span>({ metric: <span class="str">'route_change'</span>, route: routeName,
+                        duration: entry.duration });
+  };
+}
+
+<span class="cm">// Core Web Vitals — report to your analytics</span>
+<span class="kw">import</span> { onCLS, onINP, onLCP } <span class="kw">from</span> <span class="str">'web-vitals'</span>;
+
+<span class="fn">onLCP</span>(({ value }) =>  <span class="fn">sendToAnalytics</span>({ metric: <span class="str">'LCP'</span>, value }));
+<span class="fn">onINP</span>(({ value }) =>  <span class="fn">sendToAnalytics</span>({ metric: <span class="str">'INP'</span>, value }));
+<span class="fn">onCLS</span>(({ value }) =>  <span class="fn">sendToAnalytics</span>({ metric: <span class="str">'CLS'</span>, value }));</code></pre>
+
+<h3>Performance Budget</h3>
+<p>A performance budget is a set of limits for metrics you care about. Enforce it in CI so regressions are caught before merge — not after deploy.</p>
+<pre><code><span class="cm">// lighthouserc.js — Fail CI if performance regresses</span>
+module.exports = {
+  ci: {
+    assert: {
+      assertions: {
+        <span class="str">'categories:performance'</span>:             [<span class="str">'error'</span>, { minScore: <span class="num">0.9</span> }],
+        <span class="str">'first-contentful-paint'</span>:            [<span class="str">'error'</span>, { maxNumericValue: <span class="num">1500</span> }],
+        <span class="str">'largest-contentful-paint'</span>:          [<span class="str">'error'</span>, { maxNumericValue: <span class="num">2500</span> }],
+        <span class="str">'total-blocking-time'</span>:               [<span class="str">'warn'</span>,  { maxNumericValue: <span class="num">200</span>  }],
+        <span class="str">'cumulative-layout-shift'</span>:           [<span class="str">'error'</span>, { maxNumericValue: <span class="num">0.1</span>  }],
+        <span class="str">'uses-optimized-images'</span>:             [<span class="str">'warn'</span>,  { maxLength: <span class="num">0</span>       }],
+        <span class="str">'resource-summary:script:size'</span>:      [<span class="str">'error'</span>, { maxNumericValue: <span class="num">300000</span> }],
+      }
+    }
+  }
+};</code></pre>
+
+<div class="callout success">
+  <span class="callout-icon">✅</span>
+  <div><strong>Key insight from Intuit:</strong> Add Lighthouse CI to your GitHub Actions pipeline. Every PR that degrades performance scores fails the build automatically. This cultural shift — treating performance as a first-class feature — reduced our LCP P75 from 4.1s to 1.8s over 6 months.</div>
+</div>
+
+<div class="divider"></div>
+<div class="tags-row">
+  <span class="art-tag">Performance</span>
+  <span class="art-tag">Network</span>
+  <span class="art-tag">Rendering</span>
+  <span class="art-tag">React</span>
+  <span class="art-tag">Virtualization</span>
+  <span class="art-tag">Core Web Vitals</span>
+  <span class="art-tag">JavaScript</span>
+  <span class="art-tag">Monitoring</span>
+  <span class="art-tag">Intuit</span>
+</div>
+
+</div><!-- end article-main -->
+
+<!-- TOC SIDEBAR -->
+<div class="toc">
+  <div class="toc-title">// Table of Contents</div>
+  <ul class="toc-list">
+    <li><a href="#network">01 · Network Performance</a></li>
+    <li><a href="#rendering">02 · Rendering Optimization</a></li>
+    <li><a href="#media">03 · Media Optimization</a></li>
+    <li><a href="#pageload">04 · Page Load Time</a></li>
+    <li><a href="#javascript">05 · JavaScript Performance</a></li>
+    <li><a href="#virtualization">06 · Virtualization</a></li>
+    <li><a href="#listrendering">07 · Infinite Scroll vs Pagination</a></li>
+    <li><a href="#cookies">08 · Cookies & Sessions</a></li>
+    <li><a href="#monitoring">09 · Monitoring</a></li>
+  </ul>
+</div>
+
+</div><!-- end layout -->
+</div><!-- end outer wrap -->
+
+<div class="related">
+  <div class="related-inner">
+    <div class="related-title">More from the Blog</div>
+    <div class="related-grid">
+      <a href="https://gajwala.github.io/blog-mcp-servers" class="rel-card">
+        <div class="rel-icon">🤖</div>
+        <div><div class="rel-card-title">Building Production MCP Servers: Lessons from Intuit</div><div class="rel-card-meta">Feb 2026 · 14 min</div></div>
+      </a>
+      <a href="https://gajwala.github.io/blog-micro-frontends" class="rel-card">
+        <div class="rel-icon">🏗</div>
+        <div><div class="rel-card-title">Migrating to Micro-Frontends: The Intuit Experience</div><div class="rel-card-meta">Jan 2026 · 20 min</div></div>
+      </a>
+      <a href="https://gajwala.github.io/blog-react-migration/" class="rel-card">
+        <div class="rel-icon">⚛</div>
+        <div><div class="rel-card-title">React 16 → 19 at Scale: Zero-Downtime Migration Playbook</div><div class="rel-card-meta">Dec 2025 · 17 min</div></div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Bala.Dev</div>
+  <div class="footer-copy">© 2026 Balachandraiah Gajwala</div>
+  <a href="https://bgajwala.in" class="footer-link">← Back to Portfolio</a>
+</footer>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const d = document.documentElement;
+  document.getElementById('progress').style.width =
+    (d.scrollTop / (d.scrollHeight - d.clientHeight) * 100) + '%';
+});
+
+// Active TOC highlight
+const sections = document.querySelectorAll('.section-anchor');
+const tocLinks = document.querySelectorAll('.toc-list a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.toc-list a[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-80px 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
